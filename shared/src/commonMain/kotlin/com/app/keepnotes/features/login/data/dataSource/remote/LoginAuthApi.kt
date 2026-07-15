@@ -26,7 +26,7 @@ class LoginAuthApi  (
                     password = request.password
                 )
             )
-        }.body();
+        }.body()
     }
 
 }

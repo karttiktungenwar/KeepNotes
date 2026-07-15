@@ -9,6 +9,6 @@ class LoginAuthUseCase (
     private val repository: LoginAuthRespiratory,
 ) {
     suspend operator fun invoke(request: LoginAuthReq): Result<LoginAuthResp> {
-        return repository.loginAuth(request);
+        return repository.loginAuth(request)
     }
 }

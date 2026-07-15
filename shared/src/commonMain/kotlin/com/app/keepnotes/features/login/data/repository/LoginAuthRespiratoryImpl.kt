@@ -18,8 +18,8 @@ class LoginAuthRespiratoryImpl(
         request: LoginAuthReq
     ): Result<LoginAuthResp> {
         return safeApiCall {
-            val response = loginAuthApi.loginAuth(request);
-            LoginAuthResp(response.token);
+            val response = loginAuthApi.loginAuth(request)
+            LoginAuthResp(response.token)
         }
     }
 

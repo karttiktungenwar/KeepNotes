@@ -2,7 +2,6 @@ package com.app.keepnotes.features.notes.data.repository
 
 import com.app.keepnotes.database.NoteDatabase
 import com.app.keepnotes.features.notes.data.mapper.toNote
-import com.app.keepnotes.features.notes.data.mapper.toNoteEntity
 import com.app.keepnotes.features.notes.domain.model.Note
 import com.app.keepnotes.features.notes.domain.repository.NoteRepository
 import app.cash.sqldelight.coroutines.asFlow
