@@ -3,6 +3,7 @@ package com.app.keepnotes.features.login.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.app.keepnotes.core.error.Result
+import com.app.keepnotes.features.login.domain.model.request.LoginAuthReq
 import com.app.keepnotes.features.login.domain.useCase.LoginAuthUseCase
 import com.app.keepnotes.features.login.domain.useCase.SaveAuthTokenUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +24,8 @@ class LoginAuthViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            when (val result = loginAuthUseCase(email = email, password = password)) {
+            val request = LoginAuthReq(email = email, password = password)
+            when (val result = loginAuthUseCase(request)) {
                 is Result.Success -> _uiState.update {
                     it.copy(
                         token = result.data.token,

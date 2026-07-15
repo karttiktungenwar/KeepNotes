@@ -30,12 +30,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.app.keepnotes.LoginAuthRoute
 import com.app.keepnotes.NoteRoute
 import com.app.keepnotes.core.error.LogoutResult
+import com.app.keepnotes.core.ui.components.ConfirmationDialog
 import com.app.keepnotes.features.notes.domain.model.Note
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -51,6 +54,40 @@ fun NoteScreen(
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var showLogoutDialog by remember { mutableStateOf(false) }
+    var noteToDelete by remember { mutableStateOf<Long?>(null) }
+
+    ConfirmationDialog(
+        show = showLogoutDialog,
+        title = "Logout",
+        message = "Are you sure you want to logout?",
+        onConfirm = {
+            scope.launch {
+                when (val result = viewModel.logout()) {
+                    is LogoutResult.Success -> {
+                        navController.navigate(LoginAuthRoute) {
+                            popUpTo(NoteRoute) { inclusive = true }
+                        }
+                    }
+                    is LogoutResult.Error -> {
+                        snackbarHostState.showSnackbar(result.message)
+                    }
+                }
+            }
+        },
+        onDismiss = { showLogoutDialog = false }
+    )
+
+    ConfirmationDialog(
+        show = noteToDelete != null,
+        title = "Delete Note",
+        message = "Are you sure you want to delete this note?",
+        onConfirm = {
+            noteToDelete?.let { viewModel.onDeleteNote(it) }
+            noteToDelete = null
+        },
+        onDismiss = { noteToDelete = null }
+    )
 
 
     Scaffold(
@@ -59,20 +96,9 @@ fun NoteScreen(
             TopAppBar(title = { Text("Keep Notes") },
                 actions = {
                     IconButton(onClick = {
-                        scope.launch {
-                            when (val result = viewModel.logout()) {
-                                is LogoutResult.Success -> {
-                                    navController.navigate(LoginAuthRoute) {
-                                        popUpTo(NoteRoute) { inclusive = true }
-                                    }
-                                }
-                                is LogoutResult.Error -> {
-                                    snackbarHostState.showSnackbar(result.message)
-                                }
-                            }
-                        }
+                        showLogoutDialog = true
                     }) {
-                        Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = "Save")
+                        Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = "Logout")
                     }
                 }
             )
@@ -102,7 +128,7 @@ fun NoteScreen(
                 items(state.notes) { note ->
                     NoteItem(
                         note = note,
-                        onDelete = { note.id?.let { viewModel.onDeleteNote(it) } },
+                        onDelete = { noteToDelete = note.id },
                         onClick = { onNoteClick(note) },
                     )
                 }
