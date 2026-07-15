@@ -17,6 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.app.keepnotes.core.ui.components.ConfirmationDialog
 import com.app.keepnotes.features.notes.domain.model.Note
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,6 +37,25 @@ fun AddNoteScreen(
 ) {
     var title by remember { mutableStateOf(note?.title ?: "") }
     var content by remember { mutableStateOf(note?.content ?: "") }
+    var showSaveDialog by remember { mutableStateOf(false) }
+
+    ConfirmationDialog(
+        show = showSaveDialog,
+        title = if (note == null) "Save Note" else "Update Note",
+        message = if (note == null) "Are you sure you want to save this note?" else "Are you sure you want to update this note?",
+        onConfirm = {
+            onSave(title, content)
+            navController.popBackStack()
+        },
+        onDismiss = { showSaveDialog = false }
+    )
+
+    LaunchedEffect(note) {
+        note?.let {
+            title = it.title
+            content = it.content
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -47,8 +68,7 @@ fun AddNoteScreen(
                 },
                 actions = {
                     IconButton(onClick = {
-                        onSave(title, content)
-                        navController.popBackStack()
+                        showSaveDialog = true
                     }) {
                         Icon(Icons.Default.Check, contentDescription = "Save")
                     }

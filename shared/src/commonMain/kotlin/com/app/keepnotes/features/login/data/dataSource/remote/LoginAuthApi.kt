@@ -1,5 +1,6 @@
 package com.app.keepnotes.features.login.data.dataSource.remote
 
+import com.app.keepnotes.features.login.domain.model.request.LoginAuthReq
 import com.app.keepnotes.features.login.data.dto.request.LoginAuthReqDto
 import com.app.keepnotes.features.login.data.dto.response.LoginAuthRespDto
 import com.app.keepnotes.core.network.ApiConstants
@@ -15,14 +16,14 @@ class LoginAuthApi  (
     private val httpClient: HttpClient,
 ) {
 
-    suspend fun loginAuth(email : String, password: String) : LoginAuthRespDto {
+    suspend fun loginAuth(request: LoginAuthReq) : LoginAuthRespDto {
         return httpClient.post(ApiConstants.LOGIN) {
             header("x-api-key", ApiConstants.API_KEY)
             contentType(ContentType.Application.Json)
             setBody(
                 LoginAuthReqDto(
-                    email = email,
-                    password = password
+                    email = request.email,
+                    password = request.password
                 )
             )
         }.body();

@@ -4,6 +4,7 @@ import com.app.keepnotes.core.error.AppError
 import com.app.keepnotes.core.error.Result
 import com.app.keepnotes.core.storage.LocalStorage
 import com.app.keepnotes.features.login.data.dataSource.remote.LoginAuthApi
+import com.app.keepnotes.features.login.domain.model.request.LoginAuthReq
 import com.app.keepnotes.features.login.domain.model.response.LoginAuthResp
 import com.app.keepnotes.features.login.domain.respiratory.LoginAuthRespiratory
 import io.ktor.client.plugins.ClientRequestException
@@ -16,11 +17,10 @@ class LoginAuthRespiratoryImpl(
     private val localStorage: LocalStorage
 ) : LoginAuthRespiratory {
     override suspend fun loginAuth(
-        email: String,
-        password: String
+        request: LoginAuthReq
     ): Result<LoginAuthResp> {
         return safeApiCall {
-            val response = loginAuthApi.loginAuth(email, password);
+            val response = loginAuthApi.loginAuth(request);
             LoginAuthResp(response.token);
         }
     }
